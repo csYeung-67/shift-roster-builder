@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import './App.css'
+import EmployeeModal from './components/EmployeeModal'
 import Sidebar from './components/Sidebar'
 import RosterGrid from './components/RosterGrid'
+import ShiftModal from './components/ShiftModal'
 import SummaryPanel from './components/SummaryPanel'
 import type { Employee, Shift } from './types'
 import { buildConflictMap, getConflicts } from './utils/conflicts'
@@ -172,23 +174,58 @@ function App() {
   void handleSaveShift
 
   return (
-    <div className="app-layout">
-      <Sidebar
-        employees={employees}
-        onAddEmployee={() => openEmployeeModal(setEmployeeModal)}
-        onEditEmployee={(id) => openEmployeeModal(setEmployeeModal, id)}
-        onRemoveEmployee={handleRemoveEmployee}
-      />
-      <RosterGrid
-        employees={employees}
-        shifts={shifts}
-        conflictMap={conflictMap}
-        onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
-        onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
-        onRemoveShift={handleRemoveShift}
-      />
-      <SummaryPanel employees={employees} shifts={shifts} />
-    </div>
+    <>
+      <div className="app-layout">
+        <Sidebar
+          employees={employees}
+          onAddEmployee={() => openEmployeeModal(setEmployeeModal)}
+          onEditEmployee={(id) => openEmployeeModal(setEmployeeModal, id)}
+          onRemoveEmployee={handleRemoveEmployee}
+        />
+        <RosterGrid
+          employees={employees}
+          shifts={shifts}
+          conflictMap={conflictMap}
+          onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
+          onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
+          onRemoveShift={handleRemoveShift}
+        />
+        <SummaryPanel employees={employees} shifts={shifts} />
+      </div>
+
+      {employeeModal.open && (
+        <EmployeeModal
+          employee={
+            employeeModal.employeeId
+              ? employees.find((employee) => employee.id === employeeModal.employeeId) ?? null
+              : null
+          }
+          onSave={(data) => {
+            handleSaveEmployee(data)
+            closeEmployeeModal(setEmployeeModal)
+          }}
+          onClose={() => closeEmployeeModal(setEmployeeModal)}
+        />
+      )}
+
+      {shiftModal.open && (
+        <ShiftModal
+          shift={
+            shiftModal.shiftId
+              ? shifts.find((shift) => shift.id === shiftModal.shiftId) ?? null
+              : null
+          }
+          defaultEmployeeId={shiftModal.defaultEmployeeId}
+          defaultDay={shiftModal.defaultDay}
+          employees={employees}
+          onSave={(data) => {
+            handleSaveShift(data)
+            closeShiftModal(setShiftModal)
+          }}
+          onClose={() => closeShiftModal(setShiftModal)}
+        />
+      )}
+    </>
   )
 }
 

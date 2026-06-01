@@ -306,6 +306,82 @@ button {
 	background: rgba(255, 255, 255, 0.12);
 }
 
+.modal-overlay {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+	background: rgba(17, 24, 39, 0.65);
+	z-index: 100;
+	overflow-y: auto;
+}
+
+.modal-card {
+	width: min(480px, 100%);
+	max-height: 90vh;
+	overflow-y: auto;
+	background: var(--color-surface);
+	color: var(--color-text);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+	padding: 1rem;
+}
+
+.modal-card h2 {
+	margin: 0 0 1rem;
+}
+
+.modal-form {
+	display: grid;
+	gap: 1rem;
+}
+
+.modal-form label {
+	display: grid;
+	gap: 0.4rem;
+}
+
+.modal-form span {
+	font-weight: 600;
+}
+
+.modal-form input,
+.modal-form select {
+	width: 100%;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	padding: 0.7rem 0.8rem;
+	background: var(--color-surface);
+	color: var(--color-text);
+}
+
+.field-helper {
+	color: var(--color-text-muted);
+	font-size: 0.875rem;
+}
+
+.form-error {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--color-error);
+}
+
+.modal-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}
+
+.modal-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
 .summary-card__hours {
 	font-weight: 700;
 	font-size: 1.1rem;
