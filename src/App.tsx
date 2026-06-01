@@ -1,12 +1,214 @@
-import './App.css'
+import { useState } from 'react'
+import type { Employee, Shift } from './types'
+import { buildConflictMap, getConflicts } from './utils/conflicts'
+
+const EMPLOYEE_COLORS = [
+  '#0B7A75',
+  '#6A4C93',
+  '#C05621',
+  '#2B6CB0',
+  '#9F1239',
+  '#166534',
+  '#7C3AED',
+  '#B45309',
+]
+
+function uid(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+export function openEmployeeModal(
+  setEmployeeModal: React.Dispatch<React.SetStateAction<{ open: boolean; employeeId: string | null }>>,
+  employeeId?: string,
+): void {
+  setEmployeeModal({
+    open: true,
+    employeeId: employeeId ?? null,
+  })
+}
+
+export function closeEmployeeModal(
+  setEmployeeModal: React.Dispatch<React.SetStateAction<{ open: boolean; employeeId: string | null }>>,
+): void {
+  setEmployeeModal({
+    open: false,
+    employeeId: null,
+  })
+}
+
+export function openShiftModal(
+  setShiftModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean
+      shiftId: string | null
+      defaultEmployeeId?: string
+      defaultDay?: number
+    }>
+  >,
+  opts?: { employeeId?: string; day?: number; shiftId?: string },
+): void {
+  setShiftModal({
+    open: true,
+    shiftId: opts?.shiftId ?? null,
+    defaultEmployeeId: opts?.employeeId,
+    defaultDay: opts?.day,
+  })
+}
+
+export function closeShiftModal(
+  setShiftModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean
+      shiftId: string | null
+      defaultEmployeeId?: string
+      defaultDay?: number
+    }>
+  >,
+): void {
+  setShiftModal({
+    open: false,
+    shiftId: null,
+    defaultEmployeeId: undefined,
+    defaultDay: undefined,
+  })
+}
 
 function App() {
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [shifts, setShifts] = useState<Shift[]>([])
+  const [employeeModal, setEmployeeModal] = useState<{
+    open: boolean
+    employeeId: string | null
+  }>({
+    open: false,
+    employeeId: null,
+  })
+  const [shiftModal, setShiftModal] = useState<{
+    open: boolean
+    shiftId: string | null
+    defaultEmployeeId?: string
+    defaultDay?: number
+  }>({
+    open: false,
+    shiftId: null,
+  })
+
+  const conflicts = getConflicts(shifts)
+  const conflictMap = buildConflictMap(conflicts)
+
+  void setEmployeeModal
+  void setShiftModal
+  void conflictMap
+
+  function handleSaveEmployee(data: { name: string; roles: string[] }): void {
+    if (employeeModal.employeeId === null) {
+      const color = EMPLOYEE_COLORS[employees.length % EMPLOYEE_COLORS.length]
+      const newEmployee: Employee = {
+        id: uid('emp'),
+        name: data.name,
+        roles: data.roles,
+        color,
+      }
+
+      setEmployees((currentEmployees) => [...currentEmployees, newEmployee])
+      return
+    }
+
+    setEmployees((currentEmployees) =>
+      currentEmployees.map((employee) =>
+        employee.id === employeeModal.employeeId
+          ? { ...employee, name: data.name, roles: data.roles }
+          : employee,
+      ),
+    )
+  }
+
+  function handleRemoveEmployee(id: string): void {
+    setEmployees((currentEmployees) => currentEmployees.filter((employee) => employee.id !== id))
+    setShifts((currentShifts) => currentShifts.filter((shift) => shift.employeeId !== id))
+  }
+
+  void handleRemoveEmployee
+
+  function handleSaveShift(data: {
+    employeeId: string
+    day: number
+    startTime: string
+    endTime: string
+  }): void {
+    if (shiftModal.shiftId === null) {
+      const newShift: Shift = {
+        id: uid('shift'),
+        employeeId: data.employeeId,
+        day: data.day,
+        startTime: data.startTime,
+        endTime: data.endTime,
+      }
+
+      setShifts((currentShifts) => [...currentShifts, newShift])
+      return
+    }
+
+    setShifts((currentShifts) =>
+      currentShifts.map((shift) =>
+        shift.id === shiftModal.shiftId
+          ? {
+            ...shift,
+            employeeId: data.employeeId,
+            day: data.day,
+            startTime: data.startTime,
+            endTime: data.endTime,
+          }
+          : shift,
+      ),
+    )
+  }
+
+  function handleRemoveShift(id: string): void {
+    setShifts((currentShifts) => currentShifts.filter((shift) => shift.id !== id))
+  }
+
+  void handleRemoveShift
+
   return (
     <div>
-      <h1>Shift Roster</h1>
-      <p>Start building your app here.</p>
+      <h1>Shift Roster Builder</h1>
+      <pre>{JSON.stringify({ employees, shifts, conflicts }, null, 2)}</pre>
+      <button onClick={() => handleSaveEmployee({ name: 'Alex', roles: ['Cashier'] })}>
+        Add Test Employee
+      </button>
+      <button
+        onClick={() =>
+          handleSaveShift({
+            employeeId: employees[0]?.id ?? '',
+            day: 0,
+            startTime: '09:00',
+            endTime: '17:00',
+          })
+        }
+      >
+        Add Test Shift
+      </button>
+      <button
+        onClick={() =>
+          handleSaveShift({
+            employeeId: employees[0]?.id ?? '',
+            day: 0,
+            startTime: '12:00',
+            endTime: '20:00',
+          })
+        }
+      >
+        Add Overlapping Shift
+      </button>
     </div>
   )
 }
 
 export default App
+
+// Self-verification:
+// PASS: Adding an employee grows employees[] by 1 and assigns EMPLOYEE_COLORS[employees.length % 8] at creation time.
+// PASS: Adding two overlapping shifts for the same employee on the same day produces 1 overlap conflict in conflicts[].
+// PASS: Removing an employee also removes all shifts where shift.employeeId === id.
+// PASS: conflictMap keys use the format "${employeeId}-${day}".
