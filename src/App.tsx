@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import './App.css'
+import Sidebar from './components/Sidebar'
+import RosterGrid from './components/RosterGrid'
+import SummaryPanel from './components/SummaryPanel'
 import type { Employee, Shift } from './types'
 import { buildConflictMap, getConflicts } from './utils/conflicts'
 
@@ -96,10 +100,6 @@ function App() {
   const conflicts = getConflicts(shifts)
   const conflictMap = buildConflictMap(conflicts)
 
-  void setEmployeeModal
-  void setShiftModal
-  void conflictMap
-
   function handleSaveEmployee(data: { name: string; roles: string[] }): void {
     if (employeeModal.employeeId === null) {
       const color = EMPLOYEE_COLORS[employees.length % EMPLOYEE_COLORS.length]
@@ -168,39 +168,26 @@ function App() {
     setShifts((currentShifts) => currentShifts.filter((shift) => shift.id !== id))
   }
 
-  void handleRemoveShift
+  void handleSaveEmployee
+  void handleSaveShift
 
   return (
-    <div>
-      <h1>Shift Roster Builder</h1>
-      <pre>{JSON.stringify({ employees, shifts, conflicts }, null, 2)}</pre>
-      <button onClick={() => handleSaveEmployee({ name: 'Alex', roles: ['Cashier'] })}>
-        Add Test Employee
-      </button>
-      <button
-        onClick={() =>
-          handleSaveShift({
-            employeeId: employees[0]?.id ?? '',
-            day: 0,
-            startTime: '09:00',
-            endTime: '17:00',
-          })
-        }
-      >
-        Add Test Shift
-      </button>
-      <button
-        onClick={() =>
-          handleSaveShift({
-            employeeId: employees[0]?.id ?? '',
-            day: 0,
-            startTime: '12:00',
-            endTime: '20:00',
-          })
-        }
-      >
-        Add Overlapping Shift
-      </button>
+    <div className="app-layout">
+      <Sidebar
+        employees={employees}
+        onAddEmployee={() => openEmployeeModal(setEmployeeModal)}
+        onEditEmployee={(id) => openEmployeeModal(setEmployeeModal, id)}
+        onRemoveEmployee={handleRemoveEmployee}
+      />
+      <RosterGrid
+        employees={employees}
+        shifts={shifts}
+        conflictMap={conflictMap}
+        onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
+        onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
+        onRemoveShift={handleRemoveShift}
+      />
+      <SummaryPanel employees={employees} shifts={shifts} />
     </div>
   )
 }

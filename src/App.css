@@ -1,0 +1,366 @@
+:root {
+	--color-primary: #01696f;
+	--color-error: #dc2626;
+	--color-warning: #d97706;
+	--color-success: #16a34a;
+	--color-bg: #f7f6f2;
+	--color-surface: #ffffff;
+	--color-border: #e5e7eb;
+	--color-text: #111827;
+	--color-text-muted: #6b7280;
+	--radius-md: 0.5rem;
+	--radius-lg: 0.75rem;
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme='dark'] {
+	--color-bg: #111827;
+	--color-surface: #1f2937;
+	--color-border: #374151;
+	--color-text: #f9fafb;
+	--color-text-muted: #9ca3af;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: 'Inter', sans-serif;
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+.app-layout {
+	min-height: 100vh;
+	padding: 1rem;
+	display: grid;
+	grid-template-columns: 280px minmax(0, 1fr) 280px;
+	gap: 1rem;
+	align-items: start;
+}
+
+.panel {
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	padding: 1rem;
+	min-width: 0;
+}
+
+.panel__header {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+	align-items: center;
+	margin-bottom: 1rem;
+}
+
+.panel__header h2,
+.panel__header p {
+	margin: 0;
+}
+
+.eyebrow {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.75rem;
+	color: var(--color-text-muted);
+	margin-bottom: 0.25rem;
+}
+
+.primary-button,
+.employee-card__actions button,
+.shift-pill__actions button {
+	border: 1px solid var(--color-border);
+	background: var(--color-surface);
+	color: var(--color-text);
+	border-radius: var(--radius-md);
+	padding: 0.55rem 0.75rem;
+	box-shadow: var(--shadow-sm);
+}
+
+.primary-button {
+	background: var(--color-primary);
+	color: #fff;
+	border-color: var(--color-primary);
+}
+
+.danger {
+	color: var(--color-error);
+}
+
+.sidebar-panel,
+.summary-panel {
+	position: sticky;
+	top: 1rem;
+}
+
+.employee-list,
+.summary-list {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.employee-card,
+.summary-card {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	padding: 0.85rem;
+	background: color-mix(in srgb, var(--color-surface) 94%, var(--color-bg));
+}
+
+.employee-card__top,
+.summary-card__top {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+	align-items: flex-start;
+}
+
+.employee-card__identity,
+.summary-card__identity,
+.employee-cell {
+	display: flex;
+	gap: 0.75rem;
+	align-items: flex-start;
+}
+
+.employee-card__dot,
+.summary-card__dot,
+.employee-cell__dot {
+	width: 0.8rem;
+	height: 0.8rem;
+	border-radius: 999px;
+	margin-top: 0.25rem;
+	flex: 0 0 auto;
+}
+
+.employee-card h3,
+.summary-card strong,
+.employee-cell strong {
+	margin: 0 0 0.25rem;
+	font-size: 1rem;
+}
+
+.employee-card p,
+.summary-card p,
+.employee-cell p,
+.employee-card__meta,
+.summary-card__meta {
+	margin: 0;
+	color: var(--color-text-muted);
+	font-size: 0.875rem;
+}
+
+.employee-card__actions {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.roster-panel {
+	overflow: hidden;
+}
+
+.table-wrap {
+	overflow: auto;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+}
+
+.roster-grid {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.roster-grid th,
+.roster-grid td {
+	border-bottom: 1px solid var(--color-border);
+	border-right: 1px solid var(--color-border);
+	padding: 0.75rem;
+	vertical-align: top;
+	min-width: 150px;
+}
+
+.roster-grid th:last-child,
+.roster-grid td:last-child {
+	border-right: 0;
+}
+
+.roster-grid thead th {
+	position: sticky;
+	top: 0;
+	background: var(--color-surface);
+	z-index: 1;
+	text-align: left;
+}
+
+.employee-column {
+	min-width: 200px !important;
+	background: color-mix(in srgb, var(--color-surface) 96%, var(--color-bg));
+	position: sticky;
+	left: 0;
+	z-index: 1;
+}
+
+.roster-grid thead .employee-column {
+	z-index: 2;
+}
+
+.cell-stack {
+	display: grid;
+	gap: 0.5rem;
+	min-height: 100px;
+	position: relative;
+}
+
+.shift-list {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.add-shift-placeholder {
+	border: 1px dashed var(--color-border);
+	border-radius: var(--radius-md);
+	padding: 0.75rem;
+	color: var(--color-text-muted);
+	text-align: center;
+	background: color-mix(in srgb, var(--color-surface) 96%, var(--color-bg));
+}
+
+.cell-conflict {
+	background: color-mix(in srgb, #fef2f2 75%, var(--color-surface));
+}
+
+[data-theme='dark'] .cell-conflict {
+	background: color-mix(in srgb, #4c1d1d 60%, var(--color-surface));
+}
+
+.conflict-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.conflict-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.25rem 0.45rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	background: rgba(220, 38, 38, 0.12);
+	color: var(--color-error);
+}
+
+.shift-pill {
+	border-radius: var(--radius-md);
+	padding: 0.7rem;
+	color: #fff;
+	display: grid;
+	gap: 0.5rem;
+	box-shadow: var(--shadow-sm);
+}
+
+.shift-pill__content {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.75rem;
+	align-items: center;
+	font-size: 0.875rem;
+}
+
+.shift-pill__content strong {
+	font-size: 0.9rem;
+}
+
+.shift-pill__actions {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.shift-pill__actions button {
+	padding: 0.35rem 0.5rem;
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.3);
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.summary-card__hours {
+	font-weight: 700;
+	font-size: 1.1rem;
+}
+
+.progress-track {
+	height: 0.5rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--color-border) 70%, transparent);
+	overflow: hidden;
+	margin-top: 0.75rem;
+}
+
+.progress-fill {
+	height: 100%;
+	border-radius: inherit;
+	background: var(--color-primary);
+}
+
+.empty-state,
+.empty-grid {
+	padding: 1rem;
+	border: 1px dashed var(--color-border);
+	border-radius: var(--radius-md);
+	color: var(--color-text-muted);
+	text-align: center;
+	background: color-mix(in srgb, var(--color-surface) 96%, var(--color-bg));
+}
+
+.empty-grid {
+	min-height: 160px;
+}
+
+@media (max-width: 1100px) {
+	.app-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.sidebar-panel,
+	.summary-panel {
+		position: static;
+	}
+}
+
+@media (max-width: 768px) {
+	.app-layout {
+		padding: 0.75rem;
+	}
+
+	.roster-grid th,
+	.roster-grid td {
+		min-width: 120px;
+	}
+
+	.employee-column {
+		min-width: 180px !important;
+	}
+}
