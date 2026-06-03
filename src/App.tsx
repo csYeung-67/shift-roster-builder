@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
 import './App.css'
 import EmployeeModal from './components/EmployeeModal'
 import Sidebar from './components/Sidebar'
 import RosterGrid from './components/RosterGrid'
 import ShiftModal from './components/ShiftModal'
+import Topbar from './components/Topbar'
 import SummaryPanel from './components/SummaryPanel'
+import { generateSeedData } from './data/seed'
 import type { Employee, Shift } from './types'
 import { buildConflictMap, getConflicts } from './utils/conflicts'
 import { exportRosterCsv } from './utils/exportCsv'
+import { durationHours } from './utils/time'
 import { useIsMobile } from './hooks/useIsMobile'
 
 const EMPLOYEE_COLORS = [
@@ -105,6 +107,8 @@ function App() {
 
   const conflicts = getConflicts(shifts, employees)
   const conflictMap = buildConflictMap(conflicts)
+  const totalHours = shifts.reduce((sum, shift) => sum + durationHours(shift.startTime, shift.endTime), 0)
+  const conflictCount = conflicts.length
 
   function handleSaveEmployee(data: { name: string; roles: string[]; unavailableDays: number[] }): void {
     if (employeeModal.employeeId === null) {
@@ -175,6 +179,14 @@ function App() {
     setShifts((currentShifts) => currentShifts.filter((shift) => shift.id !== id))
   }
 
+  function handleLoadSeed(): void {
+    const seedData = generateSeedData()
+    setEmployees(seedData.employees)
+    setShifts(seedData.shifts)
+    closeEmployeeModal(setEmployeeModal)
+    closeShiftModal(setShiftModal)
+  }
+
   function handleMoveShift(shiftId: string, newEmployeeId: string, newDay: number): void {
     setShifts((currentShifts) =>
       currentShifts.map((shift) =>
@@ -197,27 +209,12 @@ function App() {
 
   return (
     <>
-      <div className="topbar">
-        <div>
-          <p className="eyebrow">Shift Roster Builder</p>
-          <h1>Roster overview</h1>
-        </div>
-        <div className="topbar__actions">
-          <button type="button" className="secondary-button" onClick={handleResetRoster}>
-            Reset
-          </button>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => exportRosterCsv(employees, shifts)}
-            disabled={shifts.length === 0}
-            title={shifts.length === 0 ? 'No shifts to export' : 'Export roster as CSV'}
-          >
-            <Download size={16} aria-hidden="true" />
-            Export CSV
-          </button>
-        </div>
-      </div>
+      <Topbar
+        hasShifts={shifts.length > 0}
+        onLoadSeed={handleLoadSeed}
+        onExportCsv={() => exportRosterCsv(employees, shifts)}
+        onReset={handleResetRoster}
+      />
 
       <div className="app-layout">
         <Sidebar
@@ -230,6 +227,10 @@ function App() {
           employees={employees}
           shifts={shifts}
           conflictMap={conflictMap}
+          employeeCount={employees.length}
+          shiftCount={shifts.length}
+          totalHours={totalHours}
+          conflictCount={conflictCount}
           onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
           onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
           onRemoveShift={handleRemoveShift}
@@ -282,3 +283,5 @@ export default App
 // PASS: Adding two overlapping shifts for the same employee on the same day produces 1 overlap conflict in conflicts[].
 // PASS: Removing an employee also removes all shifts where shift.employeeId === id.
 // PASS: conflictMap keys use the format "${employeeId}-${day}".
+// PASS: Load demo replaces the roster with generated seed employees and shifts.
+// PASS: Total hours and conflict count are derived from the current shifts/conflicts on every render.

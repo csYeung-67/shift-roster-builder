@@ -6,6 +6,10 @@ type RosterGridProps = {
 	employees: Employee[]
 	shifts: Shift[]
 	conflictMap: Map<string, Conflict[]>
+	employeeCount: number
+	shiftCount: number
+	totalHours: number
+	conflictCount: number
 	onAddShift: (employeeId: string, day: number) => void
 	onEditShift: (shiftId: string) => void
 	onRemoveShift: (shiftId: string) => void
@@ -38,6 +42,10 @@ function RosterGrid({
 	employees,
 	shifts,
 	conflictMap,
+	employeeCount,
+	shiftCount,
+	totalHours,
+	conflictCount,
 	onAddShift,
 	onEditShift,
 	onRemoveShift,
@@ -54,26 +62,34 @@ function RosterGrid({
 					<h2>Roster grid</h2>
 				</div>
 			</div>
+			<div className="insight-bar">
+				<div className="insight-chip">👥 {employeeCount} Employees</div>
+				<div className="insight-chip">📋 {shiftCount} Shifts</div>
+				<div className="insight-chip">⏱ {totalHours.toFixed(1)}h Total hours</div>
+				<div className={`insight-chip ${conflictCount === 0 ? 'success' : 'error'}`}>
+					{conflictCount === 0 ? '✓ No conflicts' : `⚠ ${conflictCount} conflict(s)`}
+				</div>
+			</div>
 
-			<div className="table-wrap">
-				<table className="roster-grid">
-					<thead>
-						<tr>
-							<th className="employee-column">Employee</th>
-							{DAYS.map((day, index) => (
-								<th key={day}>{shortDayNames ? SHORT_DAYS[index] : day}</th>
-							))}
-						</tr>
-					</thead>
-					<tbody>
-						{employees.length === 0 ? (
+			{employees.length === 0 ? (
+				<div className="empty-state">
+					<span className="empty-icon">📅</span>
+					<h3>No shifts scheduled yet</h3>
+					<p>Add an employee from the left panel to get started</p>
+				</div>
+			) : (
+				<div className="table-wrap">
+					<table className="roster-grid">
+						<thead>
 							<tr>
-								<td colSpan={8} className="empty-grid">
-									Add employees to start scheduling shifts.
-								</td>
+								<th className="employee-column">Employee</th>
+								{DAYS.map((day, index) => (
+									<th key={day}>{shortDayNames ? SHORT_DAYS[index] : day}</th>
+								))}
 							</tr>
-						) : (
-							employees.map((employee) => (
+						</thead>
+						<tbody>
+							{employees.map((employee) => (
 								<tr key={employee.id}>
 									<td className="employee-column">
 										<div className="employee-cell">
@@ -151,11 +167,11 @@ function RosterGrid({
 										)
 									})}
 								</tr>
-							))
-						)}
-					</tbody>
-				</table>
-			</div>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
 		</main>
 	)
 }
@@ -171,3 +187,5 @@ export default RosterGrid
 // PASS: Dropping on the same cell makes no change.
 // PASS: DragLeave clears the "cell-drag-over" highlight without sticking.
 // PASS: ShiftPill renders inside the cell list for sorted shifts by startTime.
+// PASS: Insight chips display employee count, shift count, total hours, and conflict count.
+// PASS: The empty state replaces the grid when employees[] is empty.

@@ -505,6 +505,110 @@ button:disabled {
 	min-height: 160px;
 }
 
+.topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1rem 1.5rem;
+	background: var(--color-surface);
+	border-bottom: 1px solid var(--color-border);
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.topbar-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.topbar-subtitle {
+	margin: 0.15rem 0 0;
+	font-size: 0.875rem;
+	color: var(--color-text-muted);
+}
+
+.insight-bar {
+	display: flex;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	flex-wrap: wrap;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.insight-chip {
+	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+}
+
+.insight-chip.success {
+	color: var(--color-success);
+	border-color: var(--color-success);
+}
+
+.insight-chip.error {
+	color: var(--color-error);
+	border-color: var(--color-error);
+}
+
+.empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 4rem 2rem;
+	gap: 0.75rem;
+	color: var(--color-text-muted);
+	text-align: center;
+}
+
+.empty-icon {
+	font-size: 3rem;
+	line-height: 1;
+}
+
+* {
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.shift-pill,
+.btn,
+button {
+	transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shift-pill:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes conflict-pulse {
+	0%,
+	100% {
+		border-left-color: var(--color-error);
+	}
+
+	50% {
+		border-left-color: transparent;
+	}
+}
+
+.cell-conflict {
+	border-left: 3px solid var(--color-error);
+	animation: conflict-pulse 2s ease infinite;
+}
+
 @media (max-width: 1100px) {
 	.app-layout {
 		grid-template-columns: 1fr;
@@ -527,7 +631,15 @@ button:disabled {
 		width: 100%;
 	}
 
+	.topbar-actions {
+		width: 100%;
+	}
+
 	.topbar__actions button {
+		flex: 1 1 0;
+	}
+
+	.topbar-actions button {
 		flex: 1 1 0;
 	}
 
