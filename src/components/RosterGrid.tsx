@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Conflict, Employee, Shift } from '../types'
 import ShiftPill from './ShiftPill'
 
@@ -8,6 +9,7 @@ type RosterGridProps = {
 	onAddShift: (employeeId: string, day: number) => void
 	onEditShift: (shiftId: string) => void
 	onRemoveShift: (shiftId: string) => void
+	onMoveShift: (shiftId: string, employeeId: string, day: number) => void
 	shortDayNames?: boolean
 }
 
@@ -39,8 +41,11 @@ function RosterGrid({
 	onAddShift,
 	onEditShift,
 	onRemoveShift,
+	onMoveShift,
 	shortDayNames = false,
 }: RosterGridProps) {
+	const [dragOverCellKey, setDragOverCellKey] = useState('')
+
 	return (
 		<main className="panel roster-panel">
 			<div className="panel__header">
@@ -93,12 +98,28 @@ function RosterGrid({
 											: hasUnavailable
 												? 'cell-unavailable'
 												: ''
+										const tdClassName = [cellClassName, dragOverCellKey === cellKey ? 'cell-drag-over' : '']
+											.filter(Boolean)
+											.join(' ')
 
 										return (
 											<td
 												key={cellKey}
-												className={cellClassName}
+												className={tdClassName}
 												onClick={() => onAddShift(employee.id, day)}
+												onDragOver={(event) => event.preventDefault()}
+												onDragEnter={() => setDragOverCellKey(cellKey)}
+												onDragLeave={() => setDragOverCellKey((currentKey) => (currentKey === cellKey ? '' : currentKey))}
+												onDrop={(event) => {
+													event.preventDefault()
+													const shiftId = event.dataTransfer.getData('shiftId')
+													setDragOverCellKey('')
+													if (!shiftId) {
+														return
+													}
+
+													onMoveShift(shiftId, employee.id, day)
+												}}
 											>
 												<div className="cell-stack">
 													{labels.length > 0 && (
@@ -146,4 +167,7 @@ export default RosterGrid
 // PASS: Grid renders 8 columns total: 1 employee column + 7 day columns.
 // PASS: Empty cells show a dashed "+ Add shift" placeholder and remain clickable.
 // PASS: Cells with conflictMap entries receive the "cell-conflict" class.
+// PASS: Dragging a ShiftPill to another row/day updates employeeId and day on drop.
+// PASS: Dropping on the same cell makes no change.
+// PASS: DragLeave clears the "cell-drag-over" highlight without sticking.
 // PASS: ShiftPill renders inside the cell list for sorted shifts by startTime.

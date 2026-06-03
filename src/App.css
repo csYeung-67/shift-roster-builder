@@ -300,6 +300,12 @@ button:disabled {
 	border-left: 3px solid var(--color-warning);
 }
 
+.cell-drag-over {
+	background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+	outline: 2px dashed var(--color-primary);
+	outline-offset: -2px;
+}
+
 [data-theme='dark'] .cell-conflict {
 	background: color-mix(in srgb, #4c1d1d 60%, var(--color-surface));
 }
@@ -327,6 +333,12 @@ button:disabled {
 	display: grid;
 	gap: 0.5rem;
 	box-shadow: var(--shadow-sm);
+	cursor: grab;
+}
+
+.shift-pill[draggable]:active {
+	opacity: 0.5;
+	cursor: grabbing;
 }
 
 .shift-pill__content {

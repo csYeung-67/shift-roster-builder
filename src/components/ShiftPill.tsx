@@ -10,7 +10,15 @@ type ShiftPillProps = {
 
 function ShiftPill({ shift, color, onEdit, onRemove }: ShiftPillProps) {
 	return (
-		<div className="shift-pill" style={{ backgroundColor: color }}>
+		<div
+			className="shift-pill"
+			style={{ backgroundColor: color }}
+			draggable={true}
+			onDragStart={(event) => {
+				event.dataTransfer.setData('shiftId', shift.id)
+				event.dataTransfer.effectAllowed = 'move'
+			}}
+		>
 			<div className="shift-pill__content">
 				<strong>{shift.startTime} – {shift.endTime}</strong>
 				<span>{durationHours(shift.startTime, shift.endTime)}h</span>

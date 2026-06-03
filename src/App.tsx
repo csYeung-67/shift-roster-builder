@@ -175,6 +175,16 @@ function App() {
     setShifts((currentShifts) => currentShifts.filter((shift) => shift.id !== id))
   }
 
+  function handleMoveShift(shiftId: string, newEmployeeId: string, newDay: number): void {
+    setShifts((currentShifts) =>
+      currentShifts.map((shift) =>
+        shift.id === shiftId && (shift.employeeId !== newEmployeeId || shift.day !== newDay)
+          ? { ...shift, employeeId: newEmployeeId, day: newDay }
+          : shift,
+      ),
+    )
+  }
+
   function handleResetRoster(): void {
 	setEmployees([])
 	setShifts([])
@@ -223,6 +233,7 @@ function App() {
           onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
           onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
           onRemoveShift={handleRemoveShift}
+          onMoveShift={handleMoveShift}
           shortDayNames={isMobile}
         />
         <SummaryPanel employees={employees} shifts={shifts} />
