@@ -103,10 +103,10 @@ function App() {
     shiftId: null,
   })
 
-  const conflicts = getConflicts(shifts)
+  const conflicts = getConflicts(shifts, employees)
   const conflictMap = buildConflictMap(conflicts)
 
-  function handleSaveEmployee(data: { name: string; roles: string[] }): void {
+  function handleSaveEmployee(data: { name: string; roles: string[]; unavailableDays: number[] }): void {
     if (employeeModal.employeeId === null) {
       const color = EMPLOYEE_COLORS[employees.length % EMPLOYEE_COLORS.length]
       const newEmployee: Employee = {
@@ -114,6 +114,7 @@ function App() {
         name: data.name,
         roles: data.roles,
         color,
+		unavailableDays: data.unavailableDays,
       }
 
       setEmployees((currentEmployees) => [...currentEmployees, newEmployee])
@@ -123,7 +124,7 @@ function App() {
     setEmployees((currentEmployees) =>
       currentEmployees.map((employee) =>
         employee.id === employeeModal.employeeId
-          ? { ...employee, name: data.name, roles: data.roles }
+          ? { ...employee, name: data.name, roles: data.roles, unavailableDays: data.unavailableDays }
           : employee,
       ),
     )

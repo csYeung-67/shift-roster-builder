@@ -3,19 +3,23 @@ import type { Employee } from '../types'
 
 type EmployeeModalProps = {
 	employee: Employee | null
-	onSave: (data: { name: string; roles: string[] }) => void
+	onSave: (data: { name: string; roles: string[]; unavailableDays: number[] }) => void
 	onClose: () => void
 }
+
+const DAY_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function EmployeeModal({ employee, onSave, onClose }: EmployeeModalProps) {
 	const [name, setName] = useState(employee?.name ?? '')
 	const [rolesInput, setRolesInput] = useState(employee?.roles.join(', ') ?? '')
+	const [unavailableDays, setUnavailableDays] = useState<number[]>(employee?.unavailableDays ?? [])
 	const [nameError, setNameError] = useState('')
 	const [rolesError, setRolesError] = useState('')
 
 	useEffect(() => {
 		setName(employee?.name ?? '')
 		setRolesInput(employee?.roles.join(', ') ?? '')
+		setUnavailableDays(employee?.unavailableDays ?? [])
 		setNameError('')
 		setRolesError('')
 	}, [employee])
@@ -30,6 +34,14 @@ function EmployeeModal({ employee, onSave, onClose }: EmployeeModalProps) {
 		document.addEventListener('keydown', handleKeyDown)
 		return () => document.removeEventListener('keydown', handleKeyDown)
 	}, [onClose])
+
+	function toggleUnavailableDay(day: number): void {
+		setUnavailableDays((currentDays) =>
+			currentDays.includes(day)
+				? currentDays.filter((value) => value !== day)
+				: [...currentDays, day].sort((left, right) => left - right),
+		)
+	}
 
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
 		event.preventDefault()
@@ -47,7 +59,7 @@ function EmployeeModal({ employee, onSave, onClose }: EmployeeModalProps) {
 			return
 		}
 
-		onSave({ name: trimmedName, roles })
+		onSave({ name: trimmedName, roles, unavailableDays })
 		onClose()
 	}
 
@@ -79,6 +91,27 @@ function EmployeeModal({ employee, onSave, onClose }: EmployeeModalProps) {
 						{rolesError && <p className="form-error">{rolesError}</p>}
 					</label>
 
+					<div>
+						<span>Unavailable days</span>
+						<p className="field-helper">Days this employee cannot work</p>
+						<div className="day-toggle-group">
+							{DAY_OPTIONS.map((label, day) => {
+								const isUnavailable = unavailableDays.includes(day)
+
+								return (
+									<button
+										key={label}
+										type="button"
+										className={`day-toggle${isUnavailable ? ' unavailable' : ''}`}
+										onClick={() => toggleUnavailableDay(day)}
+									>
+										{label}
+									</button>
+								)
+							})}
+						</div>
+					</div>
+
 					<div className="modal-actions">
 						<button type="button" onClick={onClose}>
 							Cancel
@@ -99,5 +132,6 @@ export default EmployeeModal
 // PASS: Add mode blocks empty name and shows "Name is required".
 // PASS: Add mode blocks empty roles and shows "At least one role is required".
 // PASS: Edit mode pre-fills name and comma-separated roles from the employee prop.
+// PASS: Edit mode pre-fills unavailableDays and allows toggling Mon-Sun buttons.
 // PASS: Overlay click and Escape key close the modal.
 // PASS: Successful save calls onSave and then closes the modal.

@@ -25,6 +25,10 @@ function getConflictLabels(conflicts: Conflict[]): string[] {
 		labels.push('⚠ 6+ day streak')
 	}
 
+	if (conflicts.some((conflict) => conflict.type === 'unavailable')) {
+		labels.push('⚠ Unavailable')
+	}
+
 	return labels
 }
 
@@ -82,11 +86,18 @@ function RosterGrid({
 										const cellKey = `${employee.id}-${day}`
 										const conflictEntries = conflictMap.get(cellKey) ?? []
 										const labels = getConflictLabels(conflictEntries)
+										const hasOverlap = conflictEntries.some((conflict) => conflict.type === 'overlap')
+										const hasUnavailable = conflictEntries.some((conflict) => conflict.type === 'unavailable')
+										const cellClassName = hasOverlap
+											? 'cell-conflict'
+											: hasUnavailable
+												? 'cell-unavailable'
+												: ''
 
 										return (
 											<td
 												key={cellKey}
-												className={conflictEntries.length > 0 ? 'cell-conflict' : ''}
+												className={cellClassName}
 												onClick={() => onAddShift(employee.id, day)}
 											>
 												<div className="cell-stack">

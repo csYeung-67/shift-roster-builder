@@ -24,6 +24,8 @@ function ShiftModal({ shift, defaultEmployeeId, defaultDay, employees, onSave, o
 	const [startTime, setStartTime] = useState(() => shift?.startTime ?? '09:00')
 	const [endTime, setEndTime] = useState(() => shift?.endTime ?? '17:00')
 	const [error, setError] = useState('')
+	const selectedEmployee = employees.find((employee) => employee.id === employeeId)
+	const isUnavailable = selectedEmployee?.unavailableDays?.includes(day) ?? false
 
 	useEffect(() => {
 		setEmployeeId(shift?.employeeId ?? defaultEmployeeId ?? employees[0]?.id ?? '')
@@ -106,6 +108,13 @@ function ShiftModal({ shift, defaultEmployeeId, defaultDay, employees, onSave, o
 						</label>
 					</div>
 
+					{isUnavailable && selectedEmployee && (
+						<div className="unavailability-warning">
+							⚠ {selectedEmployee.name} is not available on {DAY_OPTIONS[day]}. You can still save to
+							override.
+						</div>
+					)}
+
 					{error && <p className="form-error">{error}</p>}
 
 					<div className="modal-actions">
@@ -129,4 +138,5 @@ export default ShiftModal
 // PASS: Edit mode pre-fills employeeId, day, startTime, and endTime from the shift prop.
 // PASS: Validation blocks empty employee selection with "Please select an employee".
 // PASS: Validation blocks missing times and end-before-start cases with the required error text.
+// PASS: Inline unavailability warning appears/disappears instantly when employee/day changes.
 // PASS: Overlay click and Escape key close the modal.

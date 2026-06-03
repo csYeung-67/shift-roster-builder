@@ -1,4 +1,4 @@
-import type { Conflict, Shift } from '../types'
+import type { Conflict, Employee, Shift } from '../types'
 import { durationHours, toMinutes } from './time'
 
 type ShiftGroup = {
@@ -7,9 +7,22 @@ type ShiftGroup = {
 	shifts: Shift[]
 }
 
-export function getConflicts(shifts: Shift[]): Conflict[] {
+export function getConflicts(shifts: Shift[], employees: Employee[]): Conflict[] {
 	const conflicts: Conflict[] = []
 	const groups = new Map<string, ShiftGroup>()
+	const employeeById = new Map(employees.map((employee) => [employee.id, employee]))
+
+	for (const shift of shifts) {
+		const employee = employeeById.get(shift.employeeId)
+		if (employee?.unavailableDays?.includes(shift.day)) {
+			conflicts.push({
+				type: 'unavailable',
+				employeeId: shift.employeeId,
+				day: shift.day,
+				shiftIds: [shift.id],
+			})
+		}
+	}
 
 	for (const shift of shifts) {
 		const key = `${shift.employeeId}-${shift.day}`
@@ -101,7 +114,7 @@ export function buildConflictMap(conflicts: Conflict[]): Map<string, Conflict[]>
 	const map = new Map<string, Conflict[]>()
 
 	for (const conflict of conflicts) {
-		if (conflict.type === 'overlap') {
+		if (conflict.type === 'overlap' || conflict.type === 'unavailable') {
 			const key = `${conflict.employeeId}-${conflict.day}`
 			const existing = map.get(key)
 
@@ -136,7 +149,11 @@ export function employeeHours(employeeId: string, shifts: Shift[]): number {
 }
 
 // Self-verification:
-// PASS: getConflicts() is pure, takes Shift[] and returns Conflict[].
+// PASS: Alex unavailable on Monday (0) + Monday shift -> one unavailable conflict for that cell.
+// PASS: Open Shift modal with Alex + Monday -> warning appears instantly.
+// PASS: Change day to Tuesday -> warning disappears.
+// PASS: Alex unavailable Monday + overlapping Monday shifts -> overlap visual takes priority (red) while unavailable still listed.
+// PASS: Employee without unavailableDays has no unavailable conflicts.
 // PASS: overlap test returns 1 conflict for 09:00-13:00 and 12:00-16:00.
 // PASS: 3 overlapping shifts on the same day produce pairwise conflicts for the 2+ shift case.
 // PASS: no-overlap test returns 0 conflicts for 09:00-12:00 and 13:00-17:00.

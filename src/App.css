@@ -295,6 +295,11 @@ button:disabled {
 	background: color-mix(in srgb, #fef2f2 75%, var(--color-surface));
 }
 
+.cell-unavailable {
+	background-color: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+	border-left: 3px solid var(--color-warning);
+}
+
 [data-theme='dark'] .cell-conflict {
 	background: color-mix(in srgb, #4c1d1d 60%, var(--color-surface));
 }
@@ -409,6 +414,37 @@ button:disabled {
 	margin: 0;
 	font-size: 0.875rem;
 	color: var(--color-error);
+}
+
+.unavailability-warning {
+	padding: 0.75rem;
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
+	color: var(--color-warning);
+	font-size: 0.875rem;
+}
+
+.day-toggle-group {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.day-toggle {
+	padding: 0.4rem 0.65rem;
+	border-radius: var(--radius-md);
+	border: 1px solid var(--color-border);
+	background: var(--color-surface);
+	cursor: pointer;
+	font-size: 0.875rem;
+	transition: all 0.15s ease;
+}
+
+.day-toggle.unavailable {
+	background: var(--color-warning);
+	border-color: var(--color-warning);
+	color: white;
 }
 
 .modal-grid {
