@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Download } from 'lucide-react'
 import './App.css'
 import EmployeeModal from './components/EmployeeModal'
 import Sidebar from './components/Sidebar'
@@ -7,6 +8,7 @@ import ShiftModal from './components/ShiftModal'
 import SummaryPanel from './components/SummaryPanel'
 import type { Employee, Shift } from './types'
 import { buildConflictMap, getConflicts } from './utils/conflicts'
+import { exportRosterCsv } from './utils/exportCsv'
 
 const EMPLOYEE_COLORS = [
   '#0B7A75',
@@ -170,11 +172,40 @@ function App() {
     setShifts((currentShifts) => currentShifts.filter((shift) => shift.id !== id))
   }
 
+  function handleResetRoster(): void {
+	setEmployees([])
+	setShifts([])
+	closeEmployeeModal(setEmployeeModal)
+	closeShiftModal(setShiftModal)
+  }
+
   void handleSaveEmployee
   void handleSaveShift
 
   return (
     <>
+      <div className="topbar">
+        <div>
+          <p className="eyebrow">Shift Roster Builder</p>
+          <h1>Roster overview</h1>
+        </div>
+        <div className="topbar__actions">
+          <button type="button" className="secondary-button" onClick={handleResetRoster}>
+            Reset
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => exportRosterCsv(employees, shifts)}
+            disabled={shifts.length === 0}
+            title={shifts.length === 0 ? 'No shifts to export' : 'Export roster as CSV'}
+          >
+            <Download size={16} aria-hidden="true" />
+            Export CSV
+          </button>
+        </div>
+      </div>
+
       <div className="app-layout">
         <Sidebar
           employees={employees}
