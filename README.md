@@ -4,7 +4,10 @@
 > Managers can create and manage a team roster, detect scheduling conflicts,
 > and export the schedule to CSV.
 
+Before demo load:
 ![Roster screenshot](docs/demo1.png)
+
+After demo load:
 ![Roster screenshot](docs/demo2.png)
 
 ## Setup
