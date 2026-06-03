@@ -9,6 +9,7 @@ import SummaryPanel from './components/SummaryPanel'
 import type { Employee, Shift } from './types'
 import { buildConflictMap, getConflicts } from './utils/conflicts'
 import { exportRosterCsv } from './utils/exportCsv'
+import { useIsMobile } from './hooks/useIsMobile'
 
 const EMPLOYEE_COLORS = [
   '#0B7A75',
@@ -82,6 +83,7 @@ export function closeShiftModal(
 }
 
 function App() {
+  const isMobile = useIsMobile()
   const [employees, setEmployees] = useState<Employee[]>([])
   const [shifts, setShifts] = useState<Shift[]>([])
   const [employeeModal, setEmployeeModal] = useState<{
@@ -220,6 +222,7 @@ function App() {
           onAddShift={(employeeId, day) => openShiftModal(setShiftModal, { employeeId, day })}
           onEditShift={(shiftId) => openShiftModal(setShiftModal, { shiftId })}
           onRemoveShift={handleRemoveShift}
+          shortDayNames={isMobile}
         />
         <SummaryPanel employees={employees} shifts={shifts} />
       </div>

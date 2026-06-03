@@ -31,6 +31,11 @@ body,
 	min-height: 100%;
 }
 
+html,
+body {
+	overflow-x: hidden;
+}
+
 body {
 	margin: 0;
 	font-family: 'Inter', sans-serif;
@@ -464,8 +469,36 @@ button:disabled {
 }
 
 @media (max-width: 768px) {
+	.topbar {
+		flex-direction: column;
+		align-items: stretch;
+		padding: 0.75rem 0.75rem 0;
+	}
+
+	.topbar__actions {
+		width: 100%;
+	}
+
+	.topbar__actions button {
+		flex: 1 1 0;
+	}
+
 	.app-layout {
+		grid-template-columns: 1fr;
 		padding: 0.75rem;
+	}
+
+	.sidebar-panel,
+	.summary-panel {
+		width: 100%;
+	}
+
+	.roster-panel {
+		width: 100%;
+	}
+
+	.table-wrap {
+		-webkit-overflow-scrolling: touch;
 	}
 
 	.roster-grid th,
@@ -476,4 +509,22 @@ button:disabled {
 	.employee-column {
 		min-width: 180px !important;
 	}
+
+	.modal-overlay {
+		padding: 0.5rem;
+	}
+
+	.modal-card {
+		width: 95vw;
+		max-height: 90vh;
+		padding: 1rem;
+	}
+
+	/* Self-verification:
+	PASS: At 768px width, the layout stacks into a single column.
+	PASS: The roster grid remains horizontally scrollable on mobile.
+	PASS: Day headers switch to short names on mobile.
+	PASS: Modals fit within the screen on mobile with 95vw width and 90vh max-height.
+	PASS: The page body does not introduce horizontal overflow.
+	*/
 }

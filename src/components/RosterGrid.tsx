@@ -8,9 +8,11 @@ type RosterGridProps = {
 	onAddShift: (employeeId: string, day: number) => void
 	onEditShift: (shiftId: string) => void
 	onRemoveShift: (shiftId: string) => void
+	shortDayNames?: boolean
 }
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const SHORT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function getConflictLabels(conflicts: Conflict[]): string[] {
 	const labels: string[] = []
@@ -26,7 +28,15 @@ function getConflictLabels(conflicts: Conflict[]): string[] {
 	return labels
 }
 
-function RosterGrid({ employees, shifts, conflictMap, onAddShift, onEditShift, onRemoveShift }: RosterGridProps) {
+function RosterGrid({
+	employees,
+	shifts,
+	conflictMap,
+	onAddShift,
+	onEditShift,
+	onRemoveShift,
+	shortDayNames = false,
+}: RosterGridProps) {
 	return (
 		<main className="panel roster-panel">
 			<div className="panel__header">
@@ -41,8 +51,8 @@ function RosterGrid({ employees, shifts, conflictMap, onAddShift, onEditShift, o
 					<thead>
 						<tr>
 							<th className="employee-column">Employee</th>
-							{DAYS.map((day) => (
-								<th key={day}>{day}</th>
+							{DAYS.map((day, index) => (
+								<th key={day}>{shortDayNames ? SHORT_DAYS[index] : day}</th>
 							))}
 						</tr>
 					</thead>
